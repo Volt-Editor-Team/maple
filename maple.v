@@ -37,16 +37,16 @@ pub fn (value ValueT) to_array() []ValueT {
 }
 
 @[inline]
-pub fn (value ValueT) get(key string) ValueT {
+pub fn (value ValueT) get(key string) !ValueT {
 	if value is map[string]ValueT {
-		return value[key] or { panic('Failed to index map with key: ${key}') }
+		return value[key] or { error('Failed to index map with key: ${key}') }
 	}
-	panic('Cannot invoke .get() on a non-map ValueT.')
+	return error('Cannot invoke .get() on a non-map ValueT.')
 }
 
 @[inline]
-pub fn (m map[string]ValueT) get(key string) ValueT {
-	return m[key] or { panic('Failed to index map with key: ${key}') }
+pub fn (m map[string]ValueT) get(key string) !ValueT {
+	return m[key] or { error('Failed to index map with key: ${key}') }
 }
 
 // str converts the value to a parsable string
