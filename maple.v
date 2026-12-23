@@ -66,7 +66,7 @@ pub:
 pub fn (value ValueT) serialize(opts SerializeOptions) string {
 	match value {
 		string {
-			return '\'${value}\''
+			return "'${value}'"
 		}
 		int {
 			return value.str()
@@ -229,12 +229,12 @@ fn (mut lexer Lexer) next() !Token {
 			pos:  lexer.text.len - 1
 			len:  0
 		}
-	} else if ch.is_letter() || ch == `_` {
+	} else if ch.is_letter() || ch in [`_`, `-`, `&`, `+`] {
 		kind = .id
 		lexer.pos++
 		lexer.col++
 		ch = (*lexer.text)[lexer.pos]
-		for ch.is_alnum() || ch == `_` {
+		for ch.is_alnum() || ch in [`_`, `-`, `&`, `+`] {
 			lexer.pos++
 			lexer.col++
 			ch = (*lexer.text)[lexer.pos]
@@ -323,7 +323,7 @@ fn (mut parser Parser) accept(kind TokenKind) !bool {
 
 fn (mut parser Parser) expect(kind TokenKind) ! {
 	if parser.next.kind != kind {
-		return error('expected token of kind ${kind} but got ${parser.next.kind}: \'${parser.next.text(parser.lexer)}\' at ${parser.next.line}:${parser.next.col}')
+		return error("expected token of kind ${kind} but got ${parser.next.kind}: '${parser.next.text(parser.lexer)}' at ${parser.next.line}:${parser.next.col}")
 	}
 	parser.advance()!
 }
@@ -357,7 +357,6 @@ fn (mut parser Parser) parse_value(tolerant ?bool) !ValueT {
 			// 	parser.lexer.skip_to_ch(`,`)
 			// 	parser.advance()!
 			// }
-
 
 			if tolerant or { false } {
 				if parsed_value := parser.parse_value(tolerant) {
